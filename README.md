@@ -23,6 +23,15 @@ You can also start a blank board and draw directly. Keep each digit in one strok
 
 A saved node owns a unique set of raw stroke IDs. Structural groups aggregate descendant evidence. Comparison ignores IDs and checks structural equality first. For differing structures it supports exact rational coefficients, addition, subtraction, multiplication, division by a nonzero constant, and bounded positive integral powers, within a bounded polynomial size. Roots, general rational functions, and indexed symbols may return unknown. The synthetic samples contain only pen coordinates and display titles.
 
+### Rational expressions and domain checking
+
+**Teaching examples** additionally compares low-degree, single-variable rational expressions. Equality is decided in two parts:
+
+1. **Value** — the two expressions are cross-multiplied using exact `Fraction` arithmetic; nothing is evaluated numerically.
+2. **Domain** — every original denominator is located in its own board and its rational roots are found exactly with the rational root theorem. The excluded values form a *set*, so a repeated factor such as `(x-2)²` restricts `x = 2` only once.
+
+A pair is marked **Equivalent value and domain** only when both parts agree. When the values agree but the original denominators exclude different values (the common reduction case, e.g. `(x-1)/((x-1)(x-2))` versus `1/(x-2)`), it is marked **Same value, different domain**, with one verifiable excluded value named and its original denominator highlighted on the board. A denominator containing a factor of degree two or higher with no rational root cannot be checked completely; those pairs stay **Outside comparison scope** for teacher review rather than being guessed.
+
 ## Public tests
 
 ```bash
@@ -35,7 +44,7 @@ The adapter boundary is `Reviews(database, adapter=...)`. An adapter exposes `na
 
 From the main board editor, open **Lesson review**. Create a marking packet with a brief and one or more criteria. Save boards through the usual suggestion tool, then attach the selected revision to a packet. The original pen strokes and reviewed expression still correspond after the saved board is edited elsewhere.
 
-Open a card to mark each criterion and optionally link evidence to a part of the expression. **Marking overview** compares results across cards. **Review queue** lists unfinished and follow-up items and opens the correct evidence and criterion. **Teaching examples** compares complete frozen expressions using the standard conservative polynomial comparison.
+Open a card to mark each criterion and optionally link evidence to a part of the expression. **Marking overview** compares results across cards. **Review queue** lists unfinished and follow-up items and opens the correct evidence and criterion. **Teaching examples** compares complete frozen expressions with the conservative polynomial comparison and, for single-variable rational forms, verifies that their value and domain both match.
 
 Download the criterion totals or individual marks as CSV, or download the self-contained printable lesson with the original pen strokes and typeset expressions. Close the packet after every criterion has a result. Open the same packet again to resume or reopen it for marking.
 

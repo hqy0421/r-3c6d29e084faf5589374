@@ -1,8 +1,9 @@
 from itertools import combinations
 
-from ..expression.expr import compare, signature
+from ..expression.expr import signature
+from ..expression.rational import compare_rational
 
-RESULTS = ("same-structure", "equivalent", "different", "unknown")
+RESULTS = ("same-structure", "equivalent", "domain-different", "different", "unknown")
 
 
 def headings(card):
@@ -22,7 +23,7 @@ def classify(cards):
     totals = dict.fromkeys(RESULTS, 0)
     pairs = []
     for left, right in combinations(cards, 2):
-        result = compare(left["board"]["tree"], right["board"]["tree"])
+        result = compare_rational(left["board"]["tree"], right["board"]["tree"])
         totals[result["result"]] += 1
         pairs.append(dict(result, left=headings(left), right=headings(right)))
     return totals, pairs
@@ -33,6 +34,7 @@ def variants(lesson, revision):
     totals, pairs = classify(cards)
     groups = structure_sets(cards)
     linked = [row for row in pairs if row["result"] == "equivalent"]
+    domain_mismatches = [row for row in pairs if row["result"] == "domain-different"]
     distinct = {group[0]["id"] for group in groups}
     return {
         "lesson": lesson["title"],
@@ -41,6 +43,6 @@ def variants(lesson, revision):
         "pairs": pairs,
         "structures": [{"representative": group[0]["id"], "members": group} for group in groups],
         "different_structure_equivalences": len(linked),
+        "domain_mismatches": len(domain_mismatches),
         "distinct_structures": len(distinct),
     }
-

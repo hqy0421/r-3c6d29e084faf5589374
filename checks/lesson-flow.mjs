@@ -34,7 +34,7 @@ export async function verifyBrowser(page, origin, until) {
   }
   await evalJS(() => document.querySelector('[data-view="variants"]').click());
   await evalJS(() => document.getElementById("variant-run").click());
-  await until(() => evalJS(() => document.getElementById("variant-results").textContent.includes("Equivalent polynomial")), "native comparison");
+  await until(() => evalJS(() => document.getElementById("variant-results").textContent.includes("Equivalent value and domain")), "native comparison");
   await evalJS(() => document.querySelector("#variant-results tbody button").click());
   await until(() => evalJS(() => document.querySelectorAll("#variant-pair svg").length === 2), "both frozen expressions");
   await evalJS(() => document.querySelector('[data-view="queue"]').click());

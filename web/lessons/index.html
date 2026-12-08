@@ -182,15 +182,16 @@
           <h3>Compare the attached examples</h3>
           <button id="variant-run" type="button">Compare boards</button>
         </div>
-        <p>Compare exact structure first, then use the standard polynomial rules for supported expressions.</p>
+        <p>Compare exact structure first. Rational forms are checked for both their value and their real domain: only equal values with equal restrictions count as usable equivalent examples.</p>
         <div id="variant-summary" class="metrics"></div>
         <form id="variant-filters" class="bar">
           <label>Result
             <select name="result">
               <option value="">Any result</option>
               <option value="same-structure">Same structure</option>
-              <option value="equivalent">Equivalent polynomial</option>
-              <option value="different">Different polynomial</option>
+              <option value="equivalent">Equivalent value and domain</option>
+              <option value="domain-different">Same value, different domain</option>
+              <option value="different">Different value</option>
               <option value="unknown">Outside comparison scope</option>
             </select>
           </label>

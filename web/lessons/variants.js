@@ -3,8 +3,9 @@ import {action, element, id, metric, tabular} from "./dom.js";
 
 const states = {
   "same-structure": "Same structure",
-  equivalent: "Equivalent polynomial",
-  different: "Different polynomial",
+  equivalent: "Equivalent value and domain",
+  "domain-different": "Same value, different domain",
+  different: "Different value",
   unknown: "Outside comparison scope",
 };
 
@@ -12,14 +13,38 @@ function title(record) {
   return `${record.label} · board r${record.board_revision}`;
 }
 
-function makeFigure(heading, board, go) {
+function domainLine(domain) {
+  if (!domain) return "";
+  const values = domain.excluded.length ? domain.excluded.join(", ") : "none";
+  const suffix = domain.fully_known ? "" : " (some restrictions could not be verified)";
+  return `${domain.variable} ≠ ${values}${suffix}`;
+}
+
+function makeFigure(heading, board, go, pair) {
   const side = element("figure");
   side.append(element("figcaption", title(heading)));
   const math = element("div", undefined, "variant-math");
   math.innerHTML = board.svg;
+  if (pair?.domains) {
+    const sideName = pair.left.id === heading.id ? "left" : "right";
+    const domain = pair.domains[sideName];
+    if (domain) {
+      math.append(element("p", "Domain: " + domainLine(domain), "quiet domain-line"));
+      for (const denominator of domain.denominators) {
+        const group = math.querySelector(`[data-node="${denominator.node}"]`);
+        if (group) group.classList.add("denominator-hit");
+      }
+    }
+  }
   side.append(math);
   side.append(action("Open original strokes", () => go(heading.id)));
   return side;
+}
+
+function witnessLine(pair) {
+  if (!pair.witness) return "";
+  const card = pair.witness.side === "left" ? pair.left : pair.right;
+  return `Verify on the board “${card.label}”: ${pair.witness.value} is excluded by its original denominator (highlighted).`;
 }
 
 export class VariantReview {
@@ -76,7 +101,8 @@ export class VariantReview {
   measurement(result) {
     this.headline.replaceChildren(
       metric("Distinct structures", result.distinct_structures),
-      metric("Different forms with exact equivalence", result.different_structure_equivalences),
+      metric("Usable equivalent examples", result.different_structure_equivalences),
+      metric("Same value, different domain", result.domain_mismatches),
       metric("Unsupported comparisons", result.totals.unknown),
     );
     id("structure-list").replaceChildren(tabular(["Same-structure group", "Boards"], result.structures.map(group => [
@@ -117,10 +143,15 @@ export class VariantReview {
       ]);
       if (this.packet !== packet || this.selection !== task) return;
       const shelf = element("div", undefined, "two-column");
-      shelf.append(makeFigure(pair.left, left, this.go), makeFigure(pair.right, right, this.go));
-      this.preview.replaceChildren(
-        element("h3", states[pair.result]), element("p", pair.detail), shelf,
+      shelf.append(
+        makeFigure(pair.left, left, this.go, pair),
+        makeFigure(pair.right, right, this.go, pair),
       );
+      const details = [element("h3", states[pair.result]), element("p", pair.detail)];
+      const witness = witnessLine(pair);
+      if (witness) details.push(element("p", witness, "domain-warning"));
+      details.push(shelf);
+      this.preview.replaceChildren(...details);
       this.preview.scrollIntoView({block: "nearest"});
     } catch (error) {
       if (error.name !== "AbortError") this.notice(error.message, true);
